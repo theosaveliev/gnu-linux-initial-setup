@@ -1,0 +1,17 @@
+---
+- name: Set up context as unprivileged user
+  hosts: "{{ target_hosts | default('node1') }}"
+  become: false
+  gather_facts: true
+
+- name: Install Transmission
+  hosts: "{{ target_hosts | default('node1') }}"
+  become: true
+  gather_facts: false
+  roles:
+    - role: transmission_install
+      tags: [transmission_test_install]
+      vars:
+        instance: "{{ services.transmission_test }}"
+        config: "{{ transmission_settings_test }}"
+...

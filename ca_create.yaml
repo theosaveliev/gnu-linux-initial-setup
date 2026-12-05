@@ -1,0 +1,12 @@
+---
+- name: Create CA
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  roles:
+    - role: ca_create
+      tags: [ca_create]
+      vars:
+        instance: "{{ ca.ca_test }}"
+...

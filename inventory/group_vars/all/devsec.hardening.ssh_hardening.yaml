@@ -1,6 +1,6 @@
 ---
 # true if IPv6 is needed
-network_ipv6_enable: true # sshd + ssh
+network_ipv6_enable: false # sshd + ssh
 
 # Paths of the config files
 ssh_client_config_file: /etc/ssh/ssh_config # ssh
@@ -39,24 +39,36 @@ ssh_client_port: "22" # ssh
 # Default is empty, but should be configured for security reasons!
 ssh_listen_to: [0.0.0.0] # sshd
 
-# Host RSA key size in bits
-ssh_host_rsa_key_size: 4096 # sshd
-
 # Host certificates to look for when starting sshd.
 ssh_host_certificates: [] # sshd
 
 # Specifies the host key algorithms that the server offers
-ssh_host_key_algorithms: [] # sshd
+ssh_host_key_algorithms:
+  - ssh-ed25519
 
 # Specifies the host key algorithms order the client will try
 ssh_client_host_key_algorithms: [] # ssh
+
+ssh_kex:
+  - sntrup761x25519-sha512@openssh.com
+
+ssh_ciphers:
+  - chacha20-poly1305@openssh.com
+  - aes256-gcm@openssh.com
+
+ssh_macs:
+  - hmac-sha2-512-etm@openssh.com
+  - hmac-sha2-256-etm@openssh.com
+
+ssh_host_key_files:
+  - /etc/ssh/ssh_host_ed25519_key
 
 # specifies the time allowed for successful authentication to the SSH server
 ssh_login_grace_time: 30s
 
 # Specifies the maximum number of authentication attempts permitted per connection.
 # Once the number of failures reaches half this value, additional failures are logged.
-ssh_max_auth_retries: 2
+ssh_max_auth_retries: 10
 
 # Specifies the maximum number of open sessions permitted from a given connection
 ssh_max_sessions: 10
@@ -179,9 +191,6 @@ sftp_umask: "0027"
 # change default sftp chroot location
 sftp_chroot_dir: /home/%u
 
-# enable experimental client roaming
-ssh_client_roaming: false
-
 # list of hashes (containing user and rules) to generate Match User blocks for
 ssh_server_match_user: false # sshd
 
@@ -200,12 +209,8 @@ ssh_server_accept_env_vars: ""
 # maximum number of concurrent unauthenticated connections to the SSH daemon
 ssh_max_startups: 10:30:60 # sshd
 
-ssh_ps59: sandbox
-
 # directory where to store ssh_password policy
 ssh_custom_selinux_dir: /etc/selinux/local-policies
-
-sshd_moduli_minimum: 2048
 
 # disable ChallengeResponseAuthentication
 ssh_challengeresponseauthentication: false
@@ -219,7 +224,9 @@ ssh_hardening_enabled: true
 # Custom options for SSH client configuration file
 ssh_custom_options: []
 # Custom options for SSH daemon configuration file
-sshd_custom_options: []
+sshd_custom_options:
+  - "PubkeyAcceptedAlgorithms ssh-ed25519,sk-ssh-ed25519@openssh.com"
+
 # Logging
 sshd_syslog_facility: AUTH
 sshd_log_level: VERBOSE

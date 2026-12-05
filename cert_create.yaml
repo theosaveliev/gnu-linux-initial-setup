@@ -1,0 +1,13 @@
+---
+- name: Create certificates
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  roles:
+    - role: cert_create
+      tags: [cert_files_test]
+      vars:
+        instance: "{{ ca.ca_test.certs.files_test }}"
+        issuing_ca: "{{ ca.ca_test }}"
+...

@@ -2,7 +2,8 @@
 all:
   hosts:
     node1:
-      ansible_host: "10.10.123.123"
-    node2:
-      ansible_host: "10.10.21.21"
+      ansible_host: "172.16.0.3"
+      docker_run_as:
+        user: "1000"
+        group: "1000"
 ...

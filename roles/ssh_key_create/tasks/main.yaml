@@ -1,0 +1,20 @@
+---
+- name: Ensure SSH key dir
+  ansible.builtin.file:
+    path: "{{ instance.dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Generate SSH key
+  community.crypto.openssh_keypair:
+    path: "{{ instance.dir }}/{{ item.filename }}"
+    state: present
+    type: "{{ item.type }}"
+    size: "{{ item.size | default(omit) }}"
+    comment: "{{ instance.name }}"
+    regenerate: fail
+    mode: "0600"
+  loop: "{{ instance.key }}"
+  loop_control:
+    label: "{{ item.filename }}"
+...

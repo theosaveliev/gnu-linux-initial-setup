@@ -1,14 +1,11 @@
 ---
 collections:
   - name: ansible.posix
+  - name: community.general
   - name: community.crypto
   - name: devsec.hardening
-  - name: community.docker
-  - name: stackhpc.linux
-  - name: idiv_biodiversity.systemd
 
 roles:
   - name: linux-system-roles.journald
-  - name: geerlingguy.nginx
-  - name: geerlingguy.certbot
+  - name: robertdebock.fail2ban
 ...

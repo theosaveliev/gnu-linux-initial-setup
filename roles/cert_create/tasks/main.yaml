@@ -1,0 +1,55 @@
+---
+- name: Ensure cert dir
+  ansible.builtin.file:
+    path: "{{ instance.dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Generate private key
+  community.crypto.openssl_privatekey:
+    path: "{{ instance.dir }}/privkey.pem"
+    state: present
+    curve: "{{ instance.key.curve | default(ca.defaults.key.curve) }}"
+    type: "{{ instance.key.type | default(ca.defaults.key.type) }}"
+    format: "{{ instance.key.format | default(ca.defaults.key.format) }}"
+    regenerate: fail
+    mode: "0600"
+  no_log: true
+
+- name: Create CSR
+  community.crypto.openssl_csr:
+    path: "{{ instance.dir }}/cert.csr"
+    state: present
+    privatekey_path: "{{ instance.dir }}/privkey.pem"
+    common_name: "{{ instance.name }}"
+    subject_alt_name:
+      - "DNS:{{ instance.name }}"
+    use_common_name_for_san: false
+    basic_constraints:
+      - "CA:FALSE"
+    basic_constraints_critical: true
+    key_usage:
+      - digitalSignature
+    key_usage_critical: true
+    extended_key_usage:
+      - serverAuth
+    extended_key_usage_critical: true
+    digest: "{{ instance.csr.digest | default(ca.defaults.csr.digest) }}"
+    mode: "0600"
+  no_log: true
+
+- name: Sign cert
+  community.crypto.x509_certificate:
+    path: "{{ instance.dir }}/cert.pem"
+    state: present
+    csr_path: "{{ instance.dir }}/cert.csr"
+    provider: ownca
+    ownca_path: "{{ issuing_ca.dir }}/ca.pem"
+    ownca_privatekey_path: "{{ issuing_ca.dir }}/ca.key"
+    ownca_privatekey_passphrase: "{{ issuing_ca.key.passphrase | default(omit) }}"
+    ownca_digest: "{{ instance.cert.digest | default(ca.defaults.cert.digest) }}"
+    ownca_not_after: "{{ instance.cert.not_after | default(ca.defaults.cert.not_after) }}"
+    ownca_create_authority_key_identifier: true
+    mode: "0644"
+  no_log: true
+...

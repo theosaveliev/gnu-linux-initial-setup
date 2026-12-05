@@ -1,0 +1,31 @@
+---
+ca:
+  defaults:
+    key:
+      type: ECC
+      curve: secp384r1
+      format: pkcs8
+
+    csr:
+      digest: sha384
+
+    cert:
+      digest: sha384
+      not_after: "+365d"
+
+  ca_test:
+    name: ca-test
+    dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/ca-test/ca"
+
+    key:
+      passphrase: "{{ secrets.ca_test_passphrase }}"
+
+    csr:
+      name_constraints_permitted:
+        - "DNS:test"
+
+    certs:
+      files_test:
+        name: files.test
+        dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/ca-test/certs/files.test"
+...

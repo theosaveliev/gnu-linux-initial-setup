@@ -1,0 +1,11 @@
+---
+- name: Install CA
+  hosts: "{{ target_hosts | default('all') }}"
+  become: true
+  gather_facts: false
+  roles:
+    - role: ca_install
+      tags: [ca_install]
+      vars:
+        ca_cert: ca-test-gnu-linux.crt
+...

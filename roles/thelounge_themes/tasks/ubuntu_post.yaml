@@ -1,6 +1,0 @@
----
-- name: Restart The Lounge
-  ansible.builtin.systemd_service:
-    name: "{{ service.name }}.service"
-    state: restarted
-...

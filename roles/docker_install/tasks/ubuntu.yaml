@@ -11,15 +11,6 @@
       - containerd
       - runc
 
-- name: Install ca-certificates curl
-  ansible.builtin.apt:
-    state: present
-    update_cache: true
-    cache_valid_time: 3600
-    name:
-      - ca-certificates
-      - curl
-
 - name: Ensure apt keyrings directory
   ansible.builtin.file:
     path: /etc/apt/keyrings
@@ -27,6 +18,13 @@
     mode: "0755"
     owner: root
     group: root
+
+- name: Install ca-certificates
+  ansible.builtin.apt:
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    name: ca-certificates
 
 - name: Download docker apt public key
   ansible.builtin.get_url:
@@ -37,7 +35,7 @@
     group: root
     validate_certs: true
     decompress: false
-    force: false
+    force: true
     backup: false
 
 - name: Remove old configuration
@@ -76,7 +74,18 @@
       - docker-buildx-plugin
       - docker-compose-plugin
 
-- name: Enable and unmask docker
+- name: Copy daemon.json
+  ansible.builtin.copy:
+    src: docker.json
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+    force: true
+    validate: dockerd --validate --config-file %s
+  notify: DockerRestart
+
+- name: Enable docker
   ansible.builtin.systemd_service:
     name: docker.service
     state: started
@@ -89,7 +98,6 @@
     name: docker
     state: present
     system: true
-    force: false
 
 - name: Add user to docker group
   ansible.builtin.user:
@@ -97,5 +105,4 @@
     groups: docker
     append: true
     state: present
-    force: false
 ...

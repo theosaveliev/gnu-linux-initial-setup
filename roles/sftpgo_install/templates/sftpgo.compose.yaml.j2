@@ -1,36 +1,35 @@
 ---
 services:
-  "{{ service.name }}":
+  "{{ instance.name }}":
     image: "{{ images.sftpgo }}"
-    container_name: "{{ service.name }}"
+    container_name: "{{ instance.name }}"
     user: "{{ docker_run_as.user }}"
     group_add:
       - "{{ docker_run_as.group }}"
 
     volumes:
-      - "./config:/var/lib/sftpgo:rw"
-      - "{{ service.name }}-data:{{ service.data_dir }}"
+      - "{{ instance.paths.host.config }}:{{ instance.paths.container.config }}:rw"
+      - "{{ instance.paths.host.data }}:{{ instance.paths.container.data }}:rw"
 
     environment:
-      - "SFTPGO_DEFAULT_ADMIN_USERNAME={{ service.admin_username }}"
-      - "SFTPGO_DEFAULT_ADMIN_PASSWORD={{ service.admin_password }}"
+      - "SFTPGO_CONFIG_DIR={{ instance.paths.container.config }}"
 
     ports:
-{% if service.http_port is defined %}
-      - "{{ service.http_port }}:{{ service.http_port }}"
+{% if instance.ports.sftp is defined %}
+      - "{{ instance.ports.sftp }}:{{ instance.ports.sftp }}"
 {% endif %}
-{% if service.sftp_port is defined %}
-      - "{{ service.sftp_port }}:{{ service.sftp_port }}"
+{% if instance.ports.https is defined %}
+      - "{{ instance.ports.https }}:{{ instance.ports.https }}"
 {% endif %}
-{% if service.webdav_port is defined %}
-      - "{{ service.webdav_port }}:{{ service.webdav_port }}"
+{% if instance.ports.webdav is defined %}
+      - "{{ instance.ports.webdav }}:{{ instance.ports.webdav }}"
 {% endif %}
-{% if service.api_port is defined %}
-      - "{{ service.api_port }}:{{ service.api_port }}"
+{% if instance.ports.ftps.control is defined %}
+      - "{{ instance.ports.ftps.control }}:{{ instance.ports.ftps.control }}"
 {% endif %}
-
-    networks:
-      - "{{ lldap.name }}-net"
+{% if instance.ports.ftps.passive.start is defined and instance.ports.ftps.passive.end is defined %}
+      - "{{ instance.ports.ftps.passive.start }}-{{ instance.ports.ftps.passive.end }}:{{ instance.ports.ftps.passive.start }}-{{ instance.ports.ftps.passive.end }}"
+{% endif %}
 
     cap_drop:
       - ALL
@@ -38,23 +37,16 @@ services:
       - no-new-privileges
 
     healthcheck:
-      test: ["CMD-SHELL", "sftpgo ping"]
+      test:
+        - CMD
+        - sftpgo
+        - ping
+        - --config-dir
+        - "{{ instance.paths.container.config }}"
       interval: 30s
-      timeout: 2s
+      timeout: 30s
       retries: 3
-      start_period: 10s
+      start_period: 30s
 
     restart: always
-
-volumes:
-  "{{ service.name }}-data":
-    driver: local
-    driver_opts:
-      type: "tmpfs"
-      device: "tmpfs"
-      o: "size={{ service.volume_size }},uid={{ docker_run_as.user }},gid={{ docker_run_as.group }},mode=0750"
-
-networks:
-  "{{ lldap.name }}-net":
-    external: true
 ...

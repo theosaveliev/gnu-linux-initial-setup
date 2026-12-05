@@ -1,0 +1,6 @@
+---
+- name: Update CA certificates
+  ansible.builtin.command:
+    cmd: update-ca-certificates
+  changed_when: false
+...

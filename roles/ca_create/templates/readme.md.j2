@@ -1,0 +1,111 @@
+# Installation
+
+Before trusting the CA, check its SHA-256 fingerprint and permitted name constraints:
+
+```shell
+% openssl x509 -in {{ instance.name }}-gnu-linux.crt -noout -fingerprint -sha256 -text
+```
+
+For security, compare the fingerprint with one obtained independently from the person distributing the CA.
+Follow the principle of least privilege:
+
+- **Browser only:** If you only need to access websites, install the CA in your web browser.
+- **Current user:** If browser-specific trust is insufficient, install it for your user account, where supported.
+- **System-wide:** Only install it system-wide when you need the CA to be trusted by applications or users beyond your own account.
+
+## Firefox (desktop)
+
+1. Open [about:preferences#connectionSecurity](about:preferences#connectionSecurity) -> Manage certificates -> Authorities.
+2. Import `{{ instance.name }}-gnu-linux.crt`
+
+## Chrome (desktop)
+
+1. Open [chrome://certificate-manager/](chrome://certificate-manager/)
+2. Import `{{ instance.name }}-gnu-linux.crt`
+
+## iOS
+
+**Install:**
+
+1. Install `{{ instance.name }}-ios.mobileconfig`.
+2. Open Settings -> General -> About -> Certificate Trust Settings.
+3. Enable full trust for `{{ instance.name }}` CA.
+
+**Uninstall:**
+
+1. Open Settings -> General -> VPN & Device Management.
+2. Select the configuration profile containing the `{{ instance.name }}` CA and choose Remove.
+
+## Android
+
+**Install:**
+
+1. Open Settings -> Security & privacy -> More security settings -> Encryption & credentials.
+2. Select Install a certificate -> CA certificate.
+
+**Uninstall:**
+
+1. Open Settings -> Security & privacy -> More security settings -> Encryption & credentials -> User credentials.
+2. Locate `{{ instance.name }}` CA and choose Remove.
+
+## macOS
+
+**Install:**
+
+```shell
+% security add-trusted-cert -p ssl {{ instance.name }}-macos.cer
+```
+
+**Uninstall:**
+
+```shell
+% security remove-trusted-cert {{ instance.name }}-macos.cer
+```
+
+## Ubuntu / Debian
+
+**Install:**
+
+```shell
+% apt install ca-certificates
+% install -D -m 0644 {{ instance.name }}-gnu-linux.crt /usr/local/share/ca-certificates/{{ instance.name }}-gnu-linux.crt
+% update-ca-certificates
+```
+
+**Uninstall:**
+
+```shell
+% rm -f /usr/local/share/ca-certificates/{{ instance.name }}-gnu-linux.crt
+% update-ca-certificates --fresh
+```
+
+## Fedora / RHEL
+
+**Install:**
+
+```shell
+% dnf install ca-certificates
+% install -D -m 0644 {{ instance.name }}-gnu-linux.crt /etc/pki/ca-trust/source/anchors/{{ instance.name }}-gnu-linux.crt
+% update-ca-trust extract
+```
+
+**Uninstall:**
+
+```shell
+% rm -f /etc/pki/ca-trust/source/anchors/{{ instance.name }}-gnu-linux.crt
+% update-ca-trust extract
+```
+
+## Windows
+
+**Install:**
+
+```shell
+% certutil -user -addstore -f Root {{ instance.name }}-windows.cer
+```
+
+**Uninstall:**
+
+```shell
+% certutil -user -delstore Root {{ ca_info.fingerprints.sha1 | replace(':', '') }}
+```

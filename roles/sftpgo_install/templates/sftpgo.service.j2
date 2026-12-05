@@ -1,11 +1,11 @@
 [Unit]
-Description={{ service.name }}
+Description={{ instance.name }}
 Requires=docker.service
 After=docker.service
 
 [Service]
 Type=simple
-WorkingDirectory={{ ansible_facts['user_dir'] }}/{{ service.name }}
+WorkingDirectory={{ instance.paths.host.config }}
 ExecStart={{ docker_cli }} compose -f compose.yaml up
 ExecStop={{ docker_cli }} compose -f compose.yaml down
 Restart=always

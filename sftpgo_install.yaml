@@ -1,0 +1,17 @@
+---
+- name: Set up context as unprivileged user
+  hosts: "{{ target_hosts | default('node1') }}"
+  become: false
+  gather_facts: true
+
+- name: Install SFTPGo
+  hosts: "{{ target_hosts | default('node1') }}"
+  become: true
+  gather_facts: false
+  roles:
+    - role: sftpgo_install
+      tags: [sftpgo_test_install]
+      vars:
+        instance: "{{ services.sftpgo_test }}"
+        config: "{{ sftpgo_config_test }}"
+...

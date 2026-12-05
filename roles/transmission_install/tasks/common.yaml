@@ -1,24 +1,23 @@
 ---
 - name: Ensure transmission directories
   ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/{{ service.name }}/config"
+    path: "{{ item.value }}"
     state: directory
     owner: "{{ ansible_user }}"
     mode: "0700"
+  loop: "{{ instance.paths.host | dict2items }}"
 
-- name: Copy settings.json
-  ansible.builtin.copy:
-    src: "transmission.settings.json/{{ service.name }}"
-    dest: "{{ ansible_facts['user_dir'] }}/{{ service.name }}/config/settings.json"
+- name: Template settings json
+  ansible.builtin.template:
+    src: transmission.settings.json.j2
+    dest: "{{ instance.paths.host.config }}/settings.json"
     owner: "{{ ansible_user }}"
     mode: "0600"
-    force: true
 
 - name: Template compose file
   ansible.builtin.template:
     src: transmission.compose.yaml.j2
-    dest: "{{ ansible_facts['user_dir'] }}/{{ service.name }}/compose.yaml"
+    dest: "{{ instance.paths.host.config }}/compose.yaml"
     owner: "{{ ansible_user }}"
     mode: "0600"
-    force: true
 ...

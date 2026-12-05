@@ -1,23 +1,23 @@
 ---
 services:
-  "{{ service.name }}":
+  "{{ instance.name }}":
     image: "{{ images.transmission }}"
-    container_name: "{{ service.name }}"
-    volumes:
-      - "./config:/config:rw"
-      - "{{ sftpgo.name }}-data:/downloads"
-
+    container_name: "{{ instance.name }}"
     user: "{{ docker_run_as.user }}"
     group_add:
       - "{{ docker_run_as.group }}"
 
+    volumes:
+      - "{{ instance.paths.host.config }}:{{ instance.paths.container.config }}:rw"
+      - "{{ instance.paths.host.data }}:{{ instance.paths.container.data }}:rw"
+
     ports:
-{% if service.rpc_port is defined %}
-      - "{{ service.rpc_port }}:{{ service.rpc_port }}"
+{% if instance.ports.rpc is defined %}
+      - "{{ instance.ports.rpc }}:{{ instance.ports.rpc }}"
 {% endif %}
-{% if service.peer_port is defined %}
-      - "{{ service.peer_port }}:{{ service.peer_port }}"
-      - "{{ service.peer_port }}:{{ service.peer_port }}/udp"
+{% if instance.ports.peer is defined %}
+      - "{{ instance.ports.peer }}:{{ instance.ports.peer }}"
+      - "{{ instance.ports.peer }}:{{ instance.ports.peer }}/udp"
 {% endif %}
 
     entrypoint: 
@@ -38,16 +38,11 @@ services:
       - no-new-privileges
 
     healthcheck:
-      test: ["CMD-SHELL", "grep -q ':{{ "%04X" | format(service.rpc_port | int) }} ' /proc/net/tcp"]
+      test: ["CMD-SHELL", "grep -q ':{{ "%04X" | format(instance.ports.rpc | int) }} ' /proc/net/tcp"]
       interval: 30s
-      timeout: 2s
+      timeout: 30s
       retries: 3
-      start_period: 10s
+      start_period: 30s
 
     restart: always
-
-volumes:
-  "{{ sftpgo.name }}-data":
-    name: "{{ sftpgo.name }}_{{ sftpgo.name }}-data"
-    external: true
 ...

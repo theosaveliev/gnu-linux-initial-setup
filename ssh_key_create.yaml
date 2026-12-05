@@ -1,0 +1,12 @@
+---
+- name: Create SSH keys
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  roles:
+    - role: ssh_key_create
+      tags: [ssh_sftpgo_test]
+      vars:
+        instance: "{{ ssh_keys.sftpgo_test }}"
+...

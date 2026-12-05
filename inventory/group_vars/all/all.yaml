@@ -1,9 +1,6 @@
 ---
 ansible_user: ubuntu
 ansible_port: "2200"
-docker_run_as:
-  user: "1000"
-  group: "1000"
 
 docker_cli: /usr/bin/docker
 ...

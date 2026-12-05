@@ -18,7 +18,7 @@ os_chfn_restrict: ""
 
 # Set to `false` to disable "chmod 700" of home folders for regular users
 os_chmod_rootuser_home_folder: true
-os_chmod_home_folders: false
+os_chmod_home_folders: true
 # Specify user accounts, whose home folders shouldn't be chmodded to 700 when "os_chmod_home_folders" is enabled.
 os_ignore_home_folder_users: []
 
@@ -172,7 +172,7 @@ sysctl_config:
   # proxy), will never be able to forward packets, and therefore, never serve as a router.
   # | sysctl-01 | sysctl-19
   net.ipv4.ip_forward: 1
-  net.ipv6.conf.all.forwarding: 1
+  net.ipv6.conf.all.forwarding: 0
 
   # Enable RFC-recommended source validation feature.
   # If the return packet does not go out the same interface that the corresponding
@@ -313,9 +313,7 @@ os_unused_filesystems:
   - jffs2
   - hfs
   - hfsplus
-  - squashfs
   - udf
-  - vfat
   # Obsolete network protocols that should be disabled
   # per CIS Oracle Linux 6 Benchmark (2016)
   - dccp # CIS 3.5.1
@@ -497,6 +495,6 @@ os_mnt_var_tmp_passno: ""
 #
 # .netrc User whitelist
 # keep .netrc file for users in whitelist
-os_netrc_enabled: true
+os_netrc_enabled: false
 os_netrc_whitelist_user: []
 ...

@@ -1,0 +1,122 @@
+---
+- name: Ensure CA dir
+  ansible.builtin.file:
+    path: "{{ instance.dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Generate CA private key
+  community.crypto.openssl_privatekey:
+    path: "{{ instance.dir }}/ca.key"
+    state: present
+    curve: "{{ instance.key.curve | default(ca.defaults.key.curve) }}"
+    type: "{{ instance.key.type | default(ca.defaults.key.type) }}"
+    format: "{{ instance.key.format | default(ca.defaults.key.format) }}"
+    passphrase: "{{ instance.key.passphrase | default(omit) }}"
+    cipher: auto
+    regenerate: fail
+    mode: "0600"
+  no_log: true
+
+- name: Create CA CSR
+  community.crypto.openssl_csr:
+    path: "{{ instance.dir }}/ca.csr"
+    state: present
+    privatekey_path: "{{ instance.dir }}/ca.key"
+    privatekey_passphrase: "{{ instance.key.passphrase | default(omit) }}"
+    common_name: "{{ instance.name }}"
+    organization_name: "{{ instance.name }}"
+    basic_constraints:
+      - "CA:TRUE"
+      - "pathlen:0"
+    basic_constraints_critical: true
+    key_usage:
+      - keyCertSign
+    key_usage_critical: true
+    digest: "{{ instance.csr.digest | default(ca.defaults.csr.digest) }}"
+    name_constraints_permitted: "{{ instance.csr.name_constraints_permitted | default(omit) }}"
+    name_constraints_critical: true
+    use_common_name_for_san: false
+    mode: "0600"
+  no_log: true
+
+- name: Generate CA cert
+  community.crypto.x509_certificate:
+    path: "{{ instance.dir }}/ca.pem"
+    state: present
+    privatekey_path: "{{ instance.dir }}/ca.key"
+    privatekey_passphrase: "{{ instance.key.passphrase | default(omit) }}"
+    csr_path: "{{ instance.dir }}/ca.csr"
+    provider: selfsigned
+    selfsigned_digest: "{{ instance.cert.digest | default(ca.defaults.cert.digest) }}"
+    selfsigned_not_after: "{{ instance.cert.not_after | default(ca.defaults.cert.not_after) }}"
+    ignore_timestamps: true
+    mode: "0644"
+  no_log: true
+
+- name: Export DER
+  community.crypto.x509_certificate_convert:
+    src_path: "{{ instance.dir }}/ca.pem"
+    dest_path: "{{ instance.dir }}/ca.der"
+    format: der
+    mode: "0644"
+
+- name: Ensure distrib dir
+  ansible.builtin.file:
+    path: "{{ instance.dir }}/distribution"
+    state: directory
+    mode: "0755"
+
+- name: Export CA cert for GNU Linux
+  ansible.builtin.copy:
+    src: "{{ instance.dir }}/ca.pem"
+    dest: "{{ instance.dir }}/distribution/{{ instance.name }}-gnu-linux.crt"
+    mode: "0644"
+
+- name: Export CA cert for other platforms
+  ansible.builtin.copy:
+    src: "{{ instance.dir }}/ca.der"
+    dest: "{{ instance.dir }}/distribution/{{ instance.name }}-{{ item }}"
+    mode: "0644"
+  loop:
+    - macos.cer
+    - windows.cer
+    - android.crt
+
+- name: Read DER for Apple profile
+  ansible.builtin.slurp:
+    src: "{{ instance.dir }}/ca.der"
+  register: ca_der_slurp
+  changed_when: false
+
+- name: Generate iOS configuration profile
+  ansible.builtin.template:
+    src: ios.mobileconfig.j2
+    dest: "{{ instance.dir }}/distribution/{{ instance.name }}-ios.mobileconfig"
+    mode: "0644"
+
+- name: Get CA cert info
+  community.crypto.x509_certificate_info:
+    path: "{{ instance.dir }}/ca.pem"
+  register: ca_info
+  changed_when: false
+
+- name: Generate readme
+  ansible.builtin.template:
+    src: readme.md.j2
+    dest: "{{ instance.dir }}/distribution/readme.md"
+    mode: "0644"
+
+- name: Package CA distribution files
+  community.general.archive:
+    path:
+      - "{{ instance.dir }}/distribution/{{ instance.name }}-gnu-linux.crt"
+      - "{{ instance.dir }}/distribution/{{ instance.name }}-macos.cer"
+      - "{{ instance.dir }}/distribution/{{ instance.name }}-windows.cer"
+      - "{{ instance.dir }}/distribution/{{ instance.name }}-android.crt"
+      - "{{ instance.dir }}/distribution/{{ instance.name }}-ios.mobileconfig"
+      - "{{ instance.dir }}/distribution/readme.md"
+    dest: "{{ instance.dir }}/{{ instance.name }}-trust-package.zip"
+    format: zip
+    mode: "0644"
+...
