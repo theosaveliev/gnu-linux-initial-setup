@@ -43,16 +43,16 @@ sftpgo_config_test:
         success: 0
         password_failed: 1000
     rate_limiters:
-      - average: 100
+      - average: 0
         period: 1000
-        burst: 100
+        burst: 0
         type: 2
         protocols:
           - SSH
           - FTP
           - DAV
           - HTTP
-        generate_defender_events: true
+        generate_defender_events: false
         entries_soft_limit: 100
         entries_hard_limit: 150
     event_manager:
