@@ -13,6 +13,7 @@
     dest: "{{ instance.paths.host.config }}/settings.json"
     owner: "{{ ansible_user }}"
     mode: "0600"
+  no_log: true
 
 - name: Template compose file
   ansible.builtin.template:

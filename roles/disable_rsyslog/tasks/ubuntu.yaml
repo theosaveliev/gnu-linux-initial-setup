@@ -4,4 +4,19 @@
     name: rsyslog.service
     state: stopped
     enabled: false
+
+- name: Ensure journald configuration directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Disable journald syslog forwarding
+  ansible.builtin.file:
+    src: /dev/null
+    dest: /etc/systemd/journald.conf.d/syslog.conf
+    state: link
+  notify: JournaldRestart
 ...

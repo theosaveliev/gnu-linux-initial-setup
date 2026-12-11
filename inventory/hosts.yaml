@@ -3,7 +3,4 @@ all:
   hosts:
     hostname:
       ansible_host: "172.16.0.1"
-      docker_run_as:
-        user: "1000"
-        group: "1000"
 ...
