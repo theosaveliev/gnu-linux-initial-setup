@@ -30,7 +30,7 @@ ssh_client_password_login: false # ssh
 ssh_server_password_login: false # sshd
 
 # ports on which ssh-server should listen
-ssh_server_ports: ["2200"] # sshd
+ssh_server_ports: ["{{ ssh.port }}"] # sshd
 
 # port to which ssh-client should connect
 ssh_client_port: "22" # ssh
@@ -42,23 +42,13 @@ ssh_listen_to: [0.0.0.0] # sshd
 # Host certificates to look for when starting sshd.
 ssh_host_certificates: [] # sshd
 
-# Specifies the host key algorithms that the server offers
-ssh_host_key_algorithms:
-  - ssh-ed25519
-
 # Specifies the host key algorithms order the client will try
 ssh_client_host_key_algorithms: [] # ssh
 
-ssh_kex:
-  - sntrup761x25519-sha512@openssh.com
-
-ssh_ciphers:
-  - chacha20-poly1305@openssh.com
-  - aes256-gcm@openssh.com
-
-ssh_macs:
-  - hmac-sha2-512-etm@openssh.com
-  - hmac-sha2-256-etm@openssh.com
+ssh_kex: "{{ ssh.algorithms.kex_openssh }}"
+ssh_ciphers: "{{ ssh.algorithms.ciphers }}"
+ssh_macs: "{{ ssh.algorithms.macs }}"
+ssh_host_key_algorithms: "{{ ssh.algorithms.host_key }}"
 
 ssh_host_key_files:
   - /etc/ssh/ssh_host_ed25519_key
@@ -225,7 +215,7 @@ ssh_hardening_enabled: true
 ssh_custom_options: []
 # Custom options for SSH daemon configuration file
 sshd_custom_options:
-  - "PubkeyAcceptedAlgorithms ssh-ed25519,sk-ssh-ed25519@openssh.com"
+  - "PubkeyAcceptedAlgorithms {{ ssh.algorithms.host_key | join(',') }}"
 
 # Logging
 sshd_syslog_facility: AUTH

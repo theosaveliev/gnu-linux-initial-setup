@@ -1,0 +1,73 @@
+#!/usr/sbin/nft -f
+
+table inet filter
+delete table inet filter
+
+define host_ifs = {"enp1s0", "enp2s0"}
+
+define docker_nets = { {{ docker_address_pool.base }}, {{ docker_daemon['fixed-cidr'] }} }
+define docker_nets6 = { {{ docker_address_pool6.base }}, {{ docker_daemon['fixed-cidr-v6'] }} }
+
+
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state invalid counter drop
+		ct state established,related counter accept
+		iifname "lo" counter accept
+
+		icmp type echo-request limit rate 100/second counter accept
+		icmp type echo-request limit rate 5/minute log prefix "icmp-rate-limit: "
+		icmp type echo-request counter drop
+		icmpv6 type echo-request limit rate 100/second counter accept
+		icmpv6 type echo-request limit rate 5/minute log prefix "icmpv6-rate-limit: "
+		icmpv6 type echo-request counter drop
+		ip6 hoplimit 255 icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+		ip6 saddr fe80::/10 ip6 hoplimit 255 icmpv6 type nd-router-advert counter accept
+		ip6 hoplimit 1 icmpv6 type { mld-listener-query, mld-listener-report, mld-listener-done, mld2-listener-report } counter accept
+
+		# ssh
+		iifname $host_ifs ct state new tcp dport {{ ssh.port }} counter accept
+
+		iifname "enp1s0" limit rate 5/minute log prefix "input-enp1s0-drop: "
+		iifname "enp1s0" counter drop
+		iifname "enp2s0" limit rate 5/minute log prefix "input-enp2s0-drop: "
+		iifname "enp2s0" counter drop
+		counter comment "packets reached the end of the chain"
+	}
+
+	chain forward {
+		type filter hook forward priority filter + 1; policy drop;
+		ct state invalid counter drop
+		ct state established,related counter accept
+
+		# docker
+		iifname != $host_ifs oifname $host_ifs ip saddr $docker_nets ct state new counter accept
+		iifname != $host_ifs oifname $host_ifs ip6 saddr $docker_nets6 ct state new counter accept
+
+
+		# sftpgo_test
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.sftp }} counter accept
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.https }} counter accept
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.webdav }} counter accept
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.control }} counter accept
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.passive.start }}-{{ services.sftpgo_test.ports.ftps.passive.end }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.sftp }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.https }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.webdav }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.control }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.passive.start }}-{{ services.sftpgo_test.ports.ftps.passive.end }} counter accept
+
+		# transmission_test
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.transmission_test.ports.rpc }} counter accept
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.transmission_test.ports.peer }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.transmission_test.ports.rpc }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.transmission_test.ports.peer }} counter accept
+
+		iifname "enp1s0" ct state new limit rate 5/minute log prefix "forward-enp1s0-drop: "
+		iifname "enp1s0" ct state new counter drop
+		iifname "enp2s0" ct state new limit rate 5/minute log prefix "forward-enp2s0-drop: "
+		iifname "enp2s0" ct state new counter drop
+		counter comment "packets reached the end of the chain"
+	}
+}

@@ -12,8 +12,8 @@ transmission_settings_test:
   anti-brute-force-threshold: 100
   bind-address-ipv4: 0.0.0.0
   bind-address-ipv6: '::'
-  blocklist-enabled: false
-  blocklist-url: ""
+  blocklist-enabled: true
+  blocklist-url: ''
   cache-size-mb: 128
   default-trackers: ""
   dht-enabled: true
@@ -52,7 +52,7 @@ transmission_settings_test:
   rename-partial-files: true
   reqq: 2000
   rpc-authentication-required: true
-  rpc-bind-address: '0.0.0.0'
+  rpc-bind-address: '::'
   rpc-enabled: true
   rpc-host-whitelist: 127.0.0.1
   rpc-host-whitelist-enabled: false
@@ -86,7 +86,7 @@ transmission_settings_test:
   trash-original-torrent-files: true
   umask: "002"
   upload-slots-per-torrent: 14
-  utp-enabled: false
+  utp-enabled: true
   watch-dir: /watch
   watch-dir-enabled: false
   watch-dir-force-generic: false

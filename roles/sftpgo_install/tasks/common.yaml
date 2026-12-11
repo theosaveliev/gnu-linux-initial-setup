@@ -14,6 +14,7 @@
     owner: "{{ ansible_user }}"
     mode: "0600"
     directory_mode: "0700"
+  notify: SFTPGoRestart
 
 - name: Copy SSH keys
   ansible.builtin.copy:
@@ -22,6 +23,7 @@
     owner: "{{ ansible_user }}"
     mode: "0600"
     directory_mode: "0700"
+  notify: SFTPGoRestart
 
 - name: Create envd
   ansible.builtin.file:
@@ -37,13 +39,15 @@
     owner: "{{ ansible_user }}"
     mode: "0600"
   no_log: true
+  notify: SFTPGoRestart
 
 - name: Template sftpgo json
   ansible.builtin.template:
-    src: sftpgo.json.j2
+    src: json.config.j2
     dest: "{{ instance.paths.host.config }}/sftpgo.json"
     owner: "{{ ansible_user }}"
     mode: "0600"
+  notify: SFTPGoRestart
 
 - name: Template sftpgo compose file
   ansible.builtin.template:
@@ -51,4 +55,5 @@
     dest: "{{ instance.paths.host.config }}/compose.yaml"
     owner: "{{ ansible_user }}"
     mode: "0600"
+  notify: SFTPGoRestart
 ...

@@ -167,12 +167,11 @@ sysctl_config:
   # | sysctl-35
   kernel.yama.ptrace_scope: 2
 
-  # Disable traffic forwarding.
   # Setting the flag to 0 ensures that a system with multiple interfaces (for example, a hard
   # proxy), will never be able to forward packets, and therefore, never serve as a router.
   # | sysctl-01 | sysctl-19
   net.ipv4.ip_forward: 1
-  net.ipv6.conf.all.forwarding: 0
+  net.ipv6.conf.all.forwarding: 1
 
   # Enable RFC-recommended source validation feature.
   # If the return packet does not go out the same interface that the corresponding
@@ -197,8 +196,8 @@ sysctl_config:
   # source quench, ime exceed, param problem, timestamp reply, information reply | sysctl-06
   net.ipv4.icmp_ratemask: 88089
 
-  # Disable TCP timestamps in order to not reveal system uptime. | sysctl-07
-  net.ipv4.tcp_timestamps: 0
+  # Enable TCP timestamps with randomized per-connection offsets.
+  net.ipv4.tcp_timestamps: 1
 
   # Define restriction level for announcing the local source IP | sysctl-08
   net.ipv4.conf.all.arp_ignore: 1
@@ -305,7 +304,12 @@ sysctl_config:
 
 # Do not delete the following line or otherwise the playbook will fail
 # at task 'create a combined sysctl-dict if overwrites are defined'
-sysctl_overwrite: {}
+sysctl_overwrite:
+  net.core.rmem_max: 16777216
+  net.core.wmem_max: 16777216
+  net.core.default_qdisc: fq
+  net.ipv4.tcp_congestion_control: bbr
+
 # Disable unused filesystems
 os_unused_filesystems:
   - cramfs

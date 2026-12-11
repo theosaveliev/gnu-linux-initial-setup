@@ -17,7 +17,7 @@ services:
 
     ftp:
       passive_ip_overrides:
-        - ip: "172.16.0.3"
+        - ip: "172.16.0.1"
           networks:
             - "172.16.0.0/25"
 
@@ -47,7 +47,7 @@ services:
     paths:
       host:
         config: "{{ ansible_facts['env']['HOME'] }}/transmission-test/config"
-        data: "{{ ansible_facts['env']['HOME'] }}/sftpgo-test/home/user1/downloads"
+        data: "{{ ansible_facts['env']['HOME'] }}/sftpgo-test/home/user/downloads"
 
       container:
         config: "/config"

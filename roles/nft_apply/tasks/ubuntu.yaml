@@ -1,17 +1,11 @@
 ---
-- name: Populate service facts
-  ansible.builtin.service_facts:
-
-- name: Copy nftables.conf
-  ansible.builtin.copy:
-    src: "nftables.conf/{{ ansible_facts['hostname'] }}"
+- name: Template nftables.conf
+  ansible.builtin.template:
+    src: "nftables.conf/{{ ansible_facts['hostname'] }}.j2"
     dest: /etc/nftables.conf
     owner: root
     group: root
     mode: "0644"
-    force: true
     validate: nft --check -f %s
-  notify:
-    - NftablesRestart
-    - DockerRestartIfRunning
+  notify: NftablesReload
 ...

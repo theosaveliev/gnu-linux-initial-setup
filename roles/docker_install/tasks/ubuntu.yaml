@@ -29,19 +29,42 @@
 - name: Download docker apt public key
   ansible.builtin.get_url:
     url: "https://download.docker.com/linux/ubuntu/gpg"
-    dest: /etc/apt/keyrings/docker.asc
-    mode: "0644"
+    dest: /etc/apt/keyrings/docker.asc.download
     owner: root
     group: root
+    mode: "0644"
     validate_certs: true
     decompress: false
-    force: true
     backup: false
 
-- name: Remove old configuration
+- name: Read downloaded docker key
+  ansible.builtin.slurp:
+    src: /etc/apt/keyrings/docker.asc.download
+  register: docker_apt_key
+
+- name: Verify docker key
+  ansible.builtin.assert:
+    that:
+      - docker_apt_key.content | b64decode | community.crypto.gpg_fingerprint == docker_apt_key_fingerprint
+    fail_msg: "Docker key fingerprint mismatch"
+    quiet: true
+
+- name: Install docker key
+  ansible.builtin.copy:
+    src: /etc/apt/keyrings/docker.asc.download
+    dest: /etc/apt/keyrings/docker.asc
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Remove temp key and old config
   ansible.builtin.file:
-    path: /etc/apt/sources.list.d/docker.list
+    path: "{{ item }}"
     state: absent
+  loop:
+    - "/etc/apt/keyrings/docker.asc.download"
+    - "/etc/apt/sources.list.d/docker.list"
 
 - name: Add docker apt repository
   ansible.builtin.deb822_repository:
@@ -76,12 +99,11 @@
 
 - name: Copy daemon.json
   ansible.builtin.copy:
-    src: docker.json
+    content: "{{ docker_daemon | to_nice_json }}"
     dest: /etc/docker/daemon.json
     owner: root
     group: root
     mode: "0644"
-    force: true
     validate: dockerd --validate --config-file %s
   notify: DockerRestart
 

@@ -1,11 +1,17 @@
 ---
 collections:
   - name: ansible.posix
+    version: 2.2.2
   - name: community.general
+    version: 14.1.0
   - name: community.crypto
+    version: 3.6.0
   - name: devsec.hardening
+    version: 11.0.0
 
 roles:
   - name: linux-system-roles.journald
+    version: 1.9.0
   - name: robertdebock.fail2ban
+    version: 5.2.1
 ...

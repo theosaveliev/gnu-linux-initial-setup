@@ -1,6 +1,6 @@
 ---
 ansible_user: ubuntu
-ansible_port: "2200"
+ansible_port: "{{ ssh.port }}"
 
 docker_cli: /usr/bin/docker
 ...

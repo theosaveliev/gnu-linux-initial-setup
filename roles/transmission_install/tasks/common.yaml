@@ -9,7 +9,7 @@
 
 - name: Template settings json
   ansible.builtin.template:
-    src: transmission.settings.json.j2
+    src: json.config.j2
     dest: "{{ instance.paths.host.config }}/settings.json"
     owner: "{{ ansible_user }}"
     mode: "0600"

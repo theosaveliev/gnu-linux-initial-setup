@@ -8,11 +8,11 @@
     - { role: kernel_install, tags: kernel_install }
     - { role: nft_install, tags: nft_install }
     - { role: nft_apply, tags: nft_apply }
+    - { role: disable_rsyslog, tags: disable_rsyslog }
     - { role: linux-system-roles.journald, tags: journald }
     - { role: devsec.hardening.ssh_hardening, tags: ssh_hardening }
     - { role: devsec.hardening.os_hardening, tags: os_hardening }
     - { role: robertdebock.fail2ban, tags: fail2ban }
-    - { role: sysctl_net, tags: sysctl_net }
     - { role: docker_install, tags: docker_install }
     - { role: tools_install, tags: tools_install }
 ...

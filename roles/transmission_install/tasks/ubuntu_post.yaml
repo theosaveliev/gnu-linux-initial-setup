@@ -1,25 +1,17 @@
 ---
 - name: Template transmission systemd service
   ansible.builtin.template:
-    src: transmission.service.j2
+    src: compose.service.j2
     dest: /etc/systemd/system/{{ instance.name }}.service
     owner: root
     group: root
     mode: "0644"
-    force: true
 
 - name: Start transmission
   ansible.builtin.systemd_service:
     name: "{{ instance.name }}.service"
-    state: restarted
+    state: started
     enabled: true
     masked: false
     daemon_reload: true
-
-- name: Wait for transmission to be ready
-  ansible.builtin.wait_for:
-    host: "127.0.0.1"
-    port: "{{ instance.ports.rpc | int }}"
-    timeout: 300
-    state: started
 ...

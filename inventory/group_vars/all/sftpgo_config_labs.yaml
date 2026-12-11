@@ -1,6 +1,6 @@
 sftpgo_config_test:
   common:
-    idle_timeout: 120
+    idle_timeout: 720
     upload_mode: 1
     actions:
       execute_on: []
@@ -78,42 +78,13 @@ sftpgo_config_test:
     max_auth_tries: 10
     host_keys:
       - "{{ services.sftpgo_test.paths.container.config }}/ssh_keys/{{ services.sftpgo_test.ssh_keys }}/id_ed25519"
-      - "{{ services.sftpgo_test.paths.container.config }}/ssh_keys/{{ services.sftpgo_test.ssh_keys }}/id_ecdsa"
-      - "{{ services.sftpgo_test.paths.container.config }}/ssh_keys/{{ services.sftpgo_test.ssh_keys }}/id_rsa"
     host_certificates: []
-    host_key_algorithms:
-      - ssh-ed25519
-      - ecdsa-sha2-nistp521
-      - ecdsa-sha2-nistp384
-      - ecdsa-sha2-nistp256
-      - rsa-sha2-512
-      - rsa-sha2-256
-    kex_algorithms:
-      - mlkem768x25519-sha256
-      - curve25519-sha256
-      - ecdh-sha2-nistp521
-      - ecdh-sha2-nistp384
-      - ecdh-sha2-nistp256
-      - diffie-hellman-group14-sha256
-      - diffie-hellman-group-exchange-sha256
+    host_key_algorithms: "{{ ssh.algorithms.host_key }}"
+    kex_algorithms: "{{ ssh.algorithms.kex_sftpgo }}"
+    ciphers: "{{ ssh.algorithms.ciphers }}"
+    macs: "{{ ssh.algorithms.macs }}"
+    public_key_algorithms: "{{ ssh.algorithms.host_key }}"
     min_dh_group_exchange_key_size: 3072
-    ciphers:
-      - chacha20-poly1305@openssh.com
-      - aes256-gcm@openssh.com
-      - aes128-gcm@openssh.com
-      - aes256-ctr
-      - aes192-ctr
-      - aes128-ctr
-    macs:
-      - hmac-sha2-256-etm@openssh.com
-      - hmac-sha2-256
-    public_key_algorithms:
-      - ssh-ed25519
-      - ecdsa-sha2-nistp521
-      - ecdsa-sha2-nistp384
-      - ecdsa-sha2-nistp256
-      - rsa-sha2-512
-      - rsa-sha2-256
     trusted_user_ca_keys: []
     revoked_user_certs_file: ""
     opkssh_path: ""

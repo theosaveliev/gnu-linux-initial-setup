@@ -1,0 +1,30 @@
+---
+docker_apt_key_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+
+docker_address_pool:
+  base: "172.20.0.0/16"
+  size: 24
+
+docker_address_pool6:
+  base: "fd9b:a446:8a7f::/56"
+  size: 64
+
+docker_daemon:
+  firewall-backend: nftables
+  log-driver: journald
+
+  default-address-pools:
+    - "{{ docker_address_pool }}"
+    - "{{ docker_address_pool6 }}"
+
+  bip: "172.19.0.1/24"
+  fixed-cidr: "172.19.0.0/24"
+
+  ipv6: true
+  bip6: "fd9b:a446:8a7f:100::1/64"
+  fixed-cidr-v6: "fd9b:a446:8a7f:100::/64"
+
+  default-network-opts:
+    bridge:
+      com.docker.network.enable_ipv6: "true"
+...

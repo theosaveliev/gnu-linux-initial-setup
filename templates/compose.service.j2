@@ -1,14 +1,14 @@
 [Unit]
 Description={{ instance.name }}
-Requires=docker.service
+Wants=docker.service
 After=docker.service
 
 [Service]
-Type=simple
+Type=oneshot
+RemainAfterExit=yes
 WorkingDirectory={{ instance.paths.host.config }}
-ExecStart={{ docker_cli }} compose -f compose.yaml up
+ExecStart={{ docker_cli }} compose -f compose.yaml up -d --wait
 ExecStop={{ docker_cli }} compose -f compose.yaml down
-Restart=always
 
 [Install]
 WantedBy=multi-user.target

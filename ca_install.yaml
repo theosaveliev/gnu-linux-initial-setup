@@ -1,4 +1,9 @@
 ---
+- name: Set up context as unprivileged user
+  hosts: "{{ target_hosts | default('all') }}"
+  become: false
+  gather_facts: true
+
 - name: Install CA
   hosts: "{{ target_hosts | default('all') }}"
   become: true

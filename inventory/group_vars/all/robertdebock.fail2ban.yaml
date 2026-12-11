@@ -1,6 +1,6 @@
 ---
 fail2ban_loglevel: INFO
-fail2ban_logtarget: /var/log/fail2ban.log
+fail2ban_logtarget: SYSTEMD-JOURNAL
 
 fail2ban_ignoreself: "true"
 fail2ban_ignoreips:
@@ -30,7 +30,7 @@ fail2ban_jail_configuration:
 
   - section: sshd
     option: port
-    value: "2200"
+    value: "{{ ssh.port }}"
 
   - section: sshd
     option: backend

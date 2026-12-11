@@ -1,11 +1,11 @@
 ---
 - name: Set up context as unprivileged user
-  hosts: "{{ target_hosts | default('node1') }}"
+  hosts: "{{ target_hosts | default('all') }}"
   become: false
   gather_facts: true
 
 - name: Install Transmission
-  hosts: "{{ target_hosts | default('node1') }}"
+  hosts: "{{ target_hosts | default('all') }}"
   become: true
   gather_facts: false
   roles:
