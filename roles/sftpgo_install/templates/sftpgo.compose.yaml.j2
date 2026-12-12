@@ -16,14 +16,20 @@ services:
       - "SFTPGO_CONFIG_DIR={{ instance.paths.container.config }}"
 
     ports:
-{% if instance.ports.sftp is defined %}
-      - "{{ instance.ports.sftp }}:{{ instance.ports.sftp }}"
+{% if instance.ports.http is defined %}
+      - "{{ instance.ports.http }}:{{ instance.ports.http }}"
 {% endif %}
 {% if instance.ports.https is defined %}
       - "{{ instance.ports.https }}:{{ instance.ports.https }}"
 {% endif %}
+{% if instance.ports.admin is defined %}
+      - "{{ instance.ports.admin }}:{{ instance.ports.admin }}"
+{% endif %}
 {% if instance.ports.webdav is defined %}
       - "{{ instance.ports.webdav }}:{{ instance.ports.webdav }}"
+{% endif %}
+{% if instance.ports.sftp is defined %}
+      - "{{ instance.ports.sftp }}:{{ instance.ports.sftp }}"
 {% endif %}
 {% if instance.ports.ftps.control is defined %}
       - "{{ instance.ports.ftps.control }}:{{ instance.ports.ftps.control }}"

@@ -5,10 +5,12 @@ services:
     domain: files.test
 
     ports:
-      sftp: "2022"
-      https: "8443"
+      http: "80"
+      https: "443"
+      admin: "8443"
       webdav: "9443"
       telemetry: "10000"
+      sftp: "2022"
       ftps:
         control: "2021"
         passive:

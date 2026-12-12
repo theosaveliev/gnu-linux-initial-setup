@@ -45,16 +45,24 @@ table inet filter {
 		iifname != $host_ifs oifname $host_ifs ip saddr $docker_nets ct state new counter accept
 		iifname != $host_ifs oifname $host_ifs ip6 saddr $docker_nets6 ct state new counter accept
 
-
 		# sftpgo_test
-		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.sftp }} counter accept
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.http }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.http }} counter accept
+
 		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.https }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.https }} counter accept
+
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.admin }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.admin }} counter accept
+
 		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.webdav }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.webdav }} counter accept
+
+		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.sftp }} counter accept
+		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.sftp }} counter accept
+
 		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.control }} counter accept
 		iifname $host_ifs ip daddr $docker_nets ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.passive.start }}-{{ services.sftpgo_test.ports.ftps.passive.end }} counter accept
-		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.sftp }} counter accept
-		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.https }} counter accept
-		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.webdav }} counter accept
 		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.control }} counter accept
 		iifname $host_ifs ip6 daddr $docker_nets6 ct state new ct original proto-dst {{ services.sftpgo_test.ports.ftps.passive.start }}-{{ services.sftpgo_test.ports.ftps.passive.end }} counter accept
 

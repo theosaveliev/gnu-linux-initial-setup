@@ -57,6 +57,7 @@ sftpgo_config_test:
         entries_hard_limit: 150
     event_manager:
       enabled_commands: []
+
   acme:
     domains: []
     email: ""
@@ -70,6 +71,7 @@ sftpgo_config_test:
       webroot: ""
     tls_alpn01_challenge:
       port: 0
+
   sftpd:
     bindings:
       - port: "{{ services.sftpgo_test.ports.sftp | int }}"
@@ -101,6 +103,7 @@ sftpgo_config_test:
     keyboard_interactive_authentication: true
     keyboard_interactive_auth_hook: ""
     password_authentication: true
+
   ftpd:
     bindings:
       - port: "{{ services.sftpgo_test.ports.ftps.control | int }}"
@@ -108,8 +111,6 @@ sftpgo_config_test:
         apply_proxy_config: false
         tls_mode: 1
         tls_session_reuse: 1
-        certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
-        certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
         min_tls_version: 12
         force_passive_ip: ""
         passive_ip_overrides: []
@@ -128,17 +129,16 @@ sftpgo_config_test:
     disable_active_mode: true
     enable_site: false
     hash_support: 1
-    certificate_file: ""
-    certificate_key_file: ""
+    certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
+    certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
     ca_certificates: []
     ca_revocation_lists: []
+
   webdavd:
     bindings:
       - port: "{{ services.sftpgo_test.ports.webdav | int }}"
         address: ""
         enable_https: true
-        certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
-        certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
         min_tls_version: 12
         client_auth_type: 0
         tls_cipher_suites: "{{ tls.cipher_suites }}"
@@ -151,8 +151,8 @@ sftpgo_config_test:
         client_ip_proxy_header: ""
         client_ip_header_depth: 0
         disable_www_auth_header: false
-    certificate_file: ""
-    certificate_key_file: ""
+    certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
+    certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
     ca_certificates: []
     ca_revocation_lists: []
     cors:
@@ -172,6 +172,7 @@ sftpgo_config_test:
         max_size: 50
       mime_types:
         custom_mappings: []
+
   data_provider:
     driver: sqlite
     name: "{{ services.sftpgo_test.paths.container.config }}/sftpgo.db"
@@ -224,17 +225,78 @@ sftpgo_config_test:
       port: 0
       proto: http
     backups_path: "{{ services.sftpgo_test.paths.container.config }}/backups"
+
   httpd:
     bindings:
+      - port: "{{ services.sftpgo_test.ports.http | int }}"
+        enable_https: false
+        enable_web_admin: false
+        enable_web_client: false
+        enable_rest_api: false
+        security:
+          enabled: true
+          https_redirect: true
+          https_host: ""
+          allowed_hosts:
+            - "{{ services.sftpgo_test.domain }}"
+            - "{{ services.sftpgo_test.domain }}:{{ services.sftpgo_test.ports.http }}"
+
       - port: "{{ services.sftpgo_test.ports.https | int }}"
-        address: ""
-        enable_web_admin: true
+        enable_web_admin: false
         enable_web_client: true
-        enable_rest_api: true
-        disabled_login_methods: 195
+        enable_rest_api: false
+        disabled_login_methods: 247
         enable_https: true
-        certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
-        certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
+        min_tls_version: 12
+        client_auth_type: 0
+        tls_cipher_suites: "{{ tls.cipher_suites }}"
+        tls_protocols:
+          - h2
+          - http/1.1
+        proxy_mode: 0
+        client_ip_proxy_header: ""
+        client_ip_header_depth: 0
+        hide_login_url: 0
+        render_openapi: false
+        base_url: ""
+        security:
+          enabled: true
+          allowed_hosts:
+            - "{{ services.sftpgo_test.domain }}"
+            - "{{ services.sftpgo_test.domain }}:{{ services.sftpgo_test.ports.https }}"
+          allowed_hosts_are_regex: false
+          hosts_proxy_headers: []
+          https_redirect: false
+          https_host: ""
+          https_proxy_headers: []
+          sts_seconds: 31536000
+          sts_include_subdomains: false
+          sts_preload: false
+          content_type_nosniff: true
+          content_security_policy: ""
+          permissions_policy: ""
+          cross_origin_opener_policy: ""
+          cross_origin_resource_policy: ""
+          cross_origin_embedder_policy: ""
+          referrer_policy: strict-origin-when-cross-origin
+          cache_control: private
+        branding:
+          web_client:
+            name: Files
+            short_name: ""
+            favicon_path: ""
+            logo_path: ""
+            disclaimer_name: ""
+            disclaimer_path: ""
+            default_css: []
+            extra_css: []
+
+      - port: "{{ services.sftpgo_test.ports.admin | int }}"
+        enable_web_admin: true
+        enable_web_client: false
+        enable_rest_api: true
+        disabled_login_methods: 171
+        enable_https: true
         min_tls_version: 12
         client_auth_type: 0
         tls_cipher_suites: "{{ tls.cipher_suites }}"
@@ -248,31 +310,11 @@ sftpgo_config_test:
         hide_login_url: 0
         render_openapi: true
         base_url: ""
-        languages:
-          - en
-        oidc:
-          client_id: ""
-          client_secret: ""
-          client_secret_file: ""
-          config_url: ""
-          redirect_base_url: ""
-          scopes:
-            - openid
-            - profile
-            - email
-          username_field: ""
-          role_field: ""
-          implicit_roles: false
-          custom_fields: []
-          query_userinfo: false
-          require_verified_email: false
-          insecure_skip_signature_check: false
-          debug: false
         security:
           enabled: true
           allowed_hosts:
             - "{{ services.sftpgo_test.domain }}"
-            - "{{ services.sftpgo_test.domain }}:{{ services.sftpgo_test.ports.https }}"
+            - "{{ services.sftpgo_test.domain }}:{{ services.sftpgo_test.ports.admin }}"
           allowed_hosts_are_regex: false
           hosts_proxy_headers: []
           https_redirect: false
@@ -299,21 +341,13 @@ sftpgo_config_test:
             disclaimer_path: ""
             default_css: []
             extra_css: []
-          web_client:
-            name: Files
-            short_name: ""
-            favicon_path: ""
-            logo_path: ""
-            disclaimer_name: ""
-            disclaimer_path: ""
-            default_css: []
-            extra_css: []
+
     templates_path: templates
     static_files_path: static
     openapi_path: openapi
     web_root: ""
-    certificate_file: ""
-    certificate_key_file: ""
+    certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
+    certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
     ca_certificates: []
     ca_revocation_lists: []
     signing_passphrase: ""
@@ -338,6 +372,7 @@ sftpgo_config_test:
       installation_code: ""
       installation_code_hint: Installation code
     hide_support_link: true
+
   telemetry:
     bind_port: "{{ services.sftpgo_test.ports.telemetry | int }}"
     bind_address: "127.0.0.1"
@@ -348,6 +383,7 @@ sftpgo_config_test:
     min_tls_version: 12
     tls_cipher_suites: []
     tls_protocols: []
+
   http:
     timeout: 20
     retry_wait_min: 2
@@ -357,20 +393,24 @@ sftpgo_config_test:
     certificates: []
     skip_tls_verify: false
     headers: []
+
   command:
     timeout: 30
     env: []
     commands: []
+
   kms:
     secrets:
       url: ""
       master_key: ""
       master_key_path: ""
+
   mfa:
     totp:
       - name: "{{ services.sftpgo_test.domain }}"
         issuer: "{{ services.sftpgo_test.domain }}"
         algo: sha1
+
   smtp:
     host: ""
     port: 587
@@ -388,4 +428,5 @@ sftpgo_config_test:
       client_id: ""
       client_secret: ""
       refresh_token: ""
+
   plugins: []
