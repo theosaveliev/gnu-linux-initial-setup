@@ -114,7 +114,7 @@ sftpgo_config_test:
         passive_ip_overrides: "{{ services.sftpgo_test.ftp.passive_ip_overrides }}"
         passive_host: "{{ services.sftpgo_test.domain }}"
         client_auth_type: 0
-        tls_cipher_suites: []
+        tls_cipher_suites: "{{ tls.cipher_suites }}"
         passive_connections_security: 0
         active_connections_security: 0
         debug: false
@@ -139,7 +139,7 @@ sftpgo_config_test:
         certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
         min_tls_version: 12
         client_auth_type: 0
-        tls_cipher_suites: []
+        tls_cipher_suites: "{{ tls.cipher_suites }}"
         tls_protocols:
           - h2
           - http/1.1
@@ -237,7 +237,7 @@ sftpgo_config_test:
         certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
         min_tls_version: 12
         client_auth_type: 0
-        tls_cipher_suites: []
+        tls_cipher_suites: "{{ tls.cipher_suites }}"
         tls_protocols:
           - h2
           - http/1.1

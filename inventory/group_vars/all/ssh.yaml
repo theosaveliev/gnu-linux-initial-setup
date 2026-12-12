@@ -19,7 +19,7 @@ ssh:
       - hmac-sha2-512-etm@openssh.com
       - hmac-sha2-256-etm@openssh.com
 
-  keys:
+  host_keys:
     sftpgo_test:
       name: sftpgo_test
       dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/ssh-keys/sftpgo_test"

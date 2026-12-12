@@ -1,6 +1,6 @@
 ---
 docker_cli: /usr/bin/docker
-docker_apt_key_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+docker_apt_key_fingerprint: "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
 
 docker_run_as:
   user: "1000"

@@ -8,5 +8,5 @@
     - role: ssh_key_create
       tags: [ssh_sftpgo_test]
       vars:
-        instance: "{{ ssh.keys.sftpgo_test }}"
+        instance: "{{ ssh.host_keys.sftpgo_test }}"
 ...
