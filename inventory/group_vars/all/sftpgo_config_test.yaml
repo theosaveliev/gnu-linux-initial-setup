@@ -45,7 +45,7 @@ sftpgo_config_test:
     rate_limiters:
       - average: 0
         period: 1000
-        burst: 0
+        burst: 1
         type: 2
         protocols:
           - SSH
@@ -107,11 +107,12 @@ sftpgo_config_test:
         address: ""
         apply_proxy_config: false
         tls_mode: 1
+        tls_session_reuse: 1
         certificate_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/cert.pem"
         certificate_key_file: "{{ services.sftpgo_test.paths.container.config }}/certs/{{ services.sftpgo_test.certs }}/privkey.pem"
         min_tls_version: 12
         force_passive_ip: ""
-        passive_ip_overrides: "{{ services.sftpgo_test.ftp.passive_ip_overrides }}"
+        passive_ip_overrides: []
         passive_host: "{{ services.sftpgo_test.domain }}"
         client_auth_type: 0
         tls_cipher_suites: "{{ tls.cipher_suites }}"
@@ -123,6 +124,7 @@ sftpgo_config_test:
     passive_port_range:
       start: "{{ services.sftpgo_test.ports.ftps.passive.start | int }}"
       end: "{{ services.sftpgo_test.ports.ftps.passive.end | int }}"
+    passive_port_multiplexing: false
     disable_active_mode: true
     enable_site: false
     hash_support: 1
@@ -169,8 +171,6 @@ sftpgo_config_test:
         expiration_time: 0
         max_size: 50
       mime_types:
-        enabled: true
-        max_size: 1000
         custom_mappings: []
   data_provider:
     driver: sqlite
@@ -247,6 +247,7 @@ sftpgo_config_test:
         client_ip_header_depth: 0
         hide_login_url: 0
         render_openapi: true
+        base_url: ""
         languages:
           - en
         oidc:

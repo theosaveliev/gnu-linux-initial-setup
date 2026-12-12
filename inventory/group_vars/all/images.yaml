@@ -1,7 +1,7 @@
 ---
 images:
   # https://hub.docker.com/r/drakkan/sftpgo/tags
-  sftpgo: "drakkan/sftpgo:v2.7.6"
+  sftpgo: "drakkan/sftpgo:v2.8.0"
 
   # https://hub.docker.com/r/linuxserver/transmission/tags
   transmission: "linuxserver/transmission:4.1.4"

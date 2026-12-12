@@ -15,12 +15,6 @@ services:
           start: "50000"
           end: "50100"
 
-    ftp:
-      passive_ip_overrides:
-        - ip: "172.16.0.1"
-          networks:
-            - "172.16.0.0/25"
-
     paths:
       host:
         config: "{{ ansible_facts['env']['HOME'] }}/sftpgo-test/config"

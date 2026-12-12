@@ -11,7 +11,6 @@ sftpgo_config_defaults:
     symlink_mode: 0
     resume_max_size: 0
     secret_min_entropy: 80
-    temp_path: ""
     proxy_protocol: 0
     proxy_allowed: []
     proxy_skipped: []
@@ -121,10 +120,10 @@ sftpgo_config_defaults:
     passive_port_range:
       start: 50000
       end: 50100
+    passive_port_multiplexing: false
     disable_active_mode: false
     enable_site: false
     hash_support: 0
-    combine_support: 0
     certificate_file: ""
     certificate_key_file: ""
     ca_certificates: []
@@ -166,8 +165,6 @@ sftpgo_config_defaults:
         expiration_time: 0
         max_size: 50
       mime_types:
-        enabled: true
-        max_size: 1000
         custom_mappings: []
   data_provider:
     driver: sqlite
@@ -176,6 +173,7 @@ sftpgo_config_defaults:
     port: 0
     username: ""
     password: ""
+    password_file: ""
     sslmode: 0
     disable_sni: false
     target_session_attrs: ""
@@ -244,6 +242,7 @@ sftpgo_config_defaults:
         client_ip_header_depth: 0
         hide_login_url: 0
         render_openapi: true
+        base_url: ""
         languages:
           - en
         oidc:
@@ -260,6 +259,8 @@ sftpgo_config_defaults:
           role_field: ""
           implicit_roles: false
           custom_fields: []
+          query_userinfo: false
+          require_verified_email: false
           insecure_skip_signature_check: false
           debug: false
         security:
