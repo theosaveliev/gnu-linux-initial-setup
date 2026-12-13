@@ -231,7 +231,7 @@ sftpgo_config_test:
       - port: "{{ services.sftpgo_test.ports.http | int }}"
         enable_https: false
         enable_web_admin: false
-        enable_web_client: false
+        enable_web_client: true
         enable_rest_api: false
         security:
           enabled: true
